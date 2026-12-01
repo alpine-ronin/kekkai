@@ -8,6 +8,7 @@ use Kekkai\Config\Config;
 use Kekkai\Gate\Decision;
 use Kekkai\Gate\Gate;
 use Kekkai\Scope\Scope;
+use Kekkai\Tests\Support\TemporaryProject;
 use Kekkai\Verdict;
 use PHPUnit\Framework\TestCase;
 
@@ -77,5 +78,39 @@ final class GateTest extends TestCase
 
         self::assertSame(Verdict::Ask, $decision->verdict);
         self::assertStringContainsString('kekkai scope widen', $decision->reason);
+    }
+
+    public function testALinkIsJudgedByTheFileItWritesTo(): void
+    {
+        $project = new TemporaryProject(git: false);
+        $outside = new TemporaryProject(git: false);
+        $project->write('.env', 'SECRET=1')->write('kekkai.yaml', '')->write('src/Catalog/Product.php');
+        symlink($project->root . '/.env', $project->root . '/src/Catalog/notes.txt');
+        symlink($project->root . '/kekkai.yaml', $project->root . '/src/Catalog/config.yaml');
+        symlink($outside->root, $project->root . '/src/Catalog/elsewhere');
+        $config = Config::fromArray(['zones' => ['catalog' => ['src/Catalog/']], 'protected' => ['.env']]);
+        $gate = new Gate($project->root, $config, Scope::declare('Prices', ['catalog'], 'agent', $config));
+
+        $toProtected = $gate->decide('src/Catalog/notes.txt');
+        self::assertSame(Verdict::Ask, $toProtected->verdict);
+        self::assertSame(Decision::PROTECTED, $toProtected->rule);
+        self::assertStringContainsString('src/Catalog/notes.txt leads to .env through a link', $toProtected->reason);
+
+        self::assertSame(Decision::GUARDED, $gate->decide($project->root . '/src/Catalog/config.yaml')->rule);
+        self::assertSame(Decision::OUTSIDE_PROJECT, $gate->decide('src/Catalog/elsewhere/file.php')->rule);
+        self::assertSame(Decision::OUTSIDE_PROJECT, $gate->decide('src/Catalog/elsewhere/new/file.php')->rule);
+        self::assertSame(Decision::IN_SCOPE, $gate->decide('src/Catalog/Product.php')->rule);
+    }
+
+    public function testALinkToAFileOfTheScopeKeepsItsVerdict(): void
+    {
+        $project = new TemporaryProject(git: false);
+        $project->write('src/Catalog/Product.php');
+        symlink($project->root . '/src/Catalog/Product.php', $project->root . '/src/Catalog/Alias.php');
+        $config = Config::fromArray(['zones' => ['catalog' => ['src/Catalog/']]]);
+        $decision = (new Gate($project->root, $config, Scope::declare('Prices', ['catalog'], 'agent', $config)))->decide('src/Catalog/Alias.php');
+
+        self::assertSame(Verdict::Allow, $decision->verdict);
+        self::assertSame('src/Catalog/Alias.php', $decision->path);
     }
 }

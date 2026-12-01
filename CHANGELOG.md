@@ -11,6 +11,10 @@ configuration, the CLI or the MCP tools; each change is listed here.
 - `.kekkai/scope.json` has an optional `base`, the commit the scope was declared at. Scopes from 0.1.0 still load and
   are reviewed against `HEAD`. `kekkai scope show` names the commit.
 
+### Gate
+- A path through a symbolic link is also judged by the file it really writes to, and the stricter verdict wins: a
+  link inside the scope to `.env`, to `kekkai.yaml` or out of the project no longer passes as an in-scope file.
+
 ## 0.1.0 (2026-11-21)
 
 The first release.
