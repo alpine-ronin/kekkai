@@ -16,8 +16,9 @@
 - **Files ignored by git are not reviewed.** A change in an ignored file (a local `.env`, `var/`) is guarded by the
   edit hook but invisible to the review.
 - **The review starts at the commit the scope was declared at.** A scope declared before the first commit, or by
-  Kekkai 0.1.0, has none: the review then compares with `HEAD` and misses the commits made during the task. Use
-  `kekkai check --base <revision>` for those.
+  Kekkai 0.1.0, has none: the review then compares with `HEAD` and misses the commits made during the task. For a
+  0.1.0 scope, review them with `kekkai check --base <revision>`; before the first commit there is no revision to
+  name, so the first commit of the task stays unreviewed.
 - **Renames count as a deletion and an addition**, both judged against the scope.
 - **Sent back once.** If the stop review fails twice, the agent is let stop: read the report yourself. A check
   with `retry` (at most 5) gets more rounds.
