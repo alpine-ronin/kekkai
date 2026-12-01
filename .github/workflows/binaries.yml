@@ -18,6 +18,7 @@ permissions:
   attestations: write
 
 env:
+  # Not 8.6 yet: static-php-cli 2.8.5 cannot patch PHP 8.6 for micro; 8.6 needs its 3.0 rewrite.
   PHP_VERSION: '8.5'
   # static-php-cli builds the runtime: a pinned release, checked against the SHA-256 of its archive below.
   SPC_VERSION: '2.8.5'
