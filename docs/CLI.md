@@ -48,13 +48,15 @@ Declaring from the CLI replaces any current scope. Widening from the CLI works w
 ## kekkai check
 
 ```bash
-kekkai check                       # since HEAD, with the checks
+kekkai check                       # since the scope was declared, with the checks
 kekkai check --base origin/main    # the whole branch, in CI
 kekkai check --no-checks           # the scope only
 kekkai check --format json         # docs/schemas/report.schema.json
 ```
 
-`--base <ref>` reviews what changed since `<ref>`: commits after it, the working tree and untracked files.
+`--base <ref>` reviews what changed since `<ref>`: commits after it, the working tree and untracked files. Without it,
+the base is the commit `HEAD` pointed to when the scope was declared, so commits made during the task are reviewed;
+without a scope, or with one declared before the first commit or by Kekkai 0.1.0, it is `HEAD`.
 
 The output lists each changed file first, with its verdict and what decided it, then the summary:
 

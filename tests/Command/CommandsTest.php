@@ -128,6 +128,25 @@ final class CommandsTest extends TestCase
         self::assertSame($first, $sinceFirst['base']);
     }
 
+    public function testCheckSinceTheScopeWasDeclared(): void
+    {
+        $declaredAt = trim($this->project->git('rev-parse', 'HEAD'));
+        $this->command('scope', ['action' => 'declare', 'paths' => ['src/Catalog/'], '-m' => 'Prices']);
+        self::assertSame($declaredAt, Json::decode($this->command('scope', ['--format' => 'json'])->getDisplay(), 'base'));
+
+        $this->project->write('src/Billing/Invoice.php', "<?php\n// changed\n")->commit('mid-task')->write('src/Catalog/Price.php');
+
+        $sinceScope = json_decode($this->command('check', ['--format' => 'json', '--no-checks' => true])->getDisplay(), true);
+        $sinceHead = json_decode($this->command('check', ['--base' => 'HEAD', '--format' => 'json', '--no-checks' => true])->getDisplay(), true);
+
+        self::assertIsArray($sinceScope);
+        self::assertIsArray($sinceHead);
+        self::assertSame($declaredAt, $sinceScope['base']);
+        self::assertSame(['src/Billing/Invoice.php', 'src/Catalog/Price.php'], $sinceScope['files']);
+        self::assertFalse($sinceScope['passed']);
+        self::assertSame(['src/Catalog/Price.php'], $sinceHead['files']);
+    }
+
     public function testCheckOnAnInvalidConfiguration(): void
     {
         $this->project->write('kekkai.yaml', "outside-scope: maybe\n");

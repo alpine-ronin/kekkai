@@ -36,6 +36,27 @@ final class ScopeTest extends TestCase
         self::assertEquals($scope, $restored);
     }
 
+    public function testKeepsTheCommitItWasDeclaredAt(): void
+    {
+        $config = new Config();
+        $base = str_repeat('a1', 20);
+        $scope = Scope::declare('Prices', ['src/Catalog/'], 'agent', $config, $base)
+            ->widen(['src/Shared/'], 'Money', 'agent', $config);
+
+        self::assertSame($base, $scope->base);
+        self::assertSame($base, $scope->toArray()['base']);
+        self::assertSame($base, Scope::fromArray($scope->toArray())->base);
+        self::assertStringContainsString('Scope: Prices (declared at commit a1a1a1a1a1a1)', $scope->describe($config));
+    }
+
+    public function testAScopeWithoutCommitHasNoBase(): void
+    {
+        $scope = Scope::declare('Prices', ['src/Catalog/'], 'agent', new Config());
+
+        self::assertArrayNotHasKey('base', $scope->toArray());
+        self::assertNull(Scope::fromArray(['intent' => 'Prices', 'entries' => ['src/Catalog/'], 'by' => 'agent', 'declaredAt' => '2026-11-01T00:00:00+00:00', 'widenings' => []])->base);
+    }
+
     public function testWideningNeedsAReason(): void
     {
         $config = new Config();

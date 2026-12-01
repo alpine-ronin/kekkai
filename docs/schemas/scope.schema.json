@@ -10,6 +10,7 @@
         "entries": {"$ref": "#/$defs/entries", "description": "Paths, globs or zone names declared."},
         "by": {"enum": ["agent", "user"]},
         "declaredAt": {"type": "string", "format": "date-time"},
+        "base": {"type": "string", "pattern": "^[0-9a-f]{40,64}$", "description": "The commit HEAD pointed to when the scope was declared; the review compares with it. Absent before the first commit and in scopes from 0.1.0."},
         "widenings": {
             "type": "array",
             "items": {

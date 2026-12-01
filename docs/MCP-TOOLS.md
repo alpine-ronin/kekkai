@@ -62,7 +62,7 @@ No argument. The scope with its widenings, or `No scope declared.`, then the zon
 
 | Argument | Type | Default |
 |---|---|---|
-| `base` | git revision | `HEAD` |
+| `base` | git revision | the commit the scope was declared at, else `HEAD` |
 | `run_checks` | boolean | `true` |
 
 The review as text, the same as `kekkai check`, with the checks that run at stop (`on` holding `stop`):

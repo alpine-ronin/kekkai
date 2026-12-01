@@ -16,6 +16,7 @@ final readonly class Scope
      * @param string $by
      * @param string $declaredAt
      * @param list<Widening> $widenings
+     * @param string|null $base the commit HEAD pointed to when the scope was declared, null before the first commit
      */
     public function __construct(
         public string $intent,
@@ -23,6 +24,7 @@ final readonly class Scope
         public string $by,
         public string $declaredAt,
         public array $widenings = [],
+        public ?string $base = null,
     ) {
     }
 
@@ -31,14 +33,15 @@ final readonly class Scope
      * @param list<string> $entries
      * @param string $by
      * @param Config $config
+     * @param string|null $base the commit HEAD points to, null before the first commit
      */
-    public static function declare(string $intent, array $entries, string $by, Config $config): self
+    public static function declare(string $intent, array $entries, string $by, Config $config, ?string $base = null): self
     {
         if (trim($intent) === '') {
             throw new \InvalidArgumentException('Say in one sentence what the change is for (intent).');
         }
 
-        return new self(trim($intent), self::validated($entries, $config), $by, self::now());
+        return new self(trim($intent), self::validated($entries, $config), $by, self::now(), [], $base);
     }
 
     /**
@@ -58,7 +61,7 @@ final readonly class Scope
             throw new \InvalidArgumentException('These paths are already in the scope.');
         }
 
-        return new self($this->intent, $this->entries, $this->by, $this->declaredAt, [...$this->widenings, new Widening($added, trim($reason), $by, self::now())]);
+        return new self($this->intent, $this->entries, $this->by, $this->declaredAt, [...$this->widenings, new Widening($added, trim($reason), $by, self::now())], $this->base);
     }
 
     /**
@@ -125,13 +128,18 @@ final readonly class Scope
      */
     public function toArray(): array
     {
-        return [
+        $data = [
             'intent' => $this->intent,
             'entries' => $this->entries,
             'by' => $this->by,
             'declaredAt' => $this->declaredAt,
             'widenings' => array_map(static fn (Widening $w): array => $w->toArray(), $this->widenings),
         ];
+        if ($this->base !== null) {
+            $data['base'] = $this->base;
+        }
+
+        return $data;
     }
 
     /**
@@ -149,7 +157,9 @@ final readonly class Scope
             }
         }
 
-        return new self($text($data['intent'] ?? ''), $strings($data['entries'] ?? []), $text($data['by'] ?? ''), $text($data['declaredAt'] ?? ''), $widenings);
+        $base = \is_string($data['base'] ?? null) && $data['base'] !== '' ? $data['base'] : null;
+
+        return new self($text($data['intent'] ?? ''), $strings($data['entries'] ?? []), $text($data['by'] ?? ''), $text($data['declaredAt'] ?? ''), $widenings, $base);
     }
 
     /**
@@ -158,6 +168,9 @@ final readonly class Scope
     public function describe(Config $config): string
     {
         $lines = [sprintf('Scope: %s', $this->intent)];
+        if ($this->base !== null) {
+            $lines[0] .= sprintf(' (declared at commit %s)', substr($this->base, 0, 12));
+        }
         foreach ($this->entries as $entry) {
             $lines[] = '  ' . self::describeEntry($entry, $config);
         }

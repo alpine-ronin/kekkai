@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kekkai\Mcp;
 
+use Kekkai\Change\ChangedFiles;
 use Kekkai\Check\Reviewer;
 use Kekkai\Config\CheckTrigger;
 use Kekkai\Project;
@@ -115,8 +116,8 @@ final class McpServer
             ],
             [
                 'name' => 'check_changes',
-                'description' => 'Before saying you are done: the files changed since HEAD outside the scope, and the result of the checks of kekkai.yaml.',
-                'inputSchema' => ['type' => 'object', 'properties' => ['base' => ['type' => 'string', 'description' => 'Git revision to compare with (default HEAD).'], 'run_checks' => ['type' => 'boolean', 'description' => 'Run the checks of kekkai.yaml (default true).']]],
+                'description' => 'Before saying you are done: the files changed since the scope was declared outside the scope, and the result of the checks of kekkai.yaml.',
+                'inputSchema' => ['type' => 'object', 'properties' => ['base' => ['type' => 'string', 'description' => 'Git revision to compare with (default: the commit the scope was declared at, else HEAD).'], 'run_checks' => ['type' => 'boolean', 'description' => 'Run the checks of kekkai.yaml (default true).']]],
             ],
         ];
     }
@@ -173,7 +174,7 @@ final class McpServer
             throw new \InvalidArgumentException("A scope is already declared:\n" . $current->describe($this->project->config) . "\nUse widen_scope to add paths, or ask the user to run `kekkai scope clear` for a new task.");
         }
 
-        $scope = Scope::declare(self::text($arguments, 'intent'), self::paths($arguments), 'agent', $this->project->config);
+        $scope = Scope::declare(self::text($arguments, 'intent'), self::paths($arguments), 'agent', $this->project->config, (new ChangedFiles($this->project->root))->head());
         $this->project->store->save($scope);
         $this->project->store->log(['event' => 'declare', 'by' => 'agent', 'entries' => $scope->entries]);
 
@@ -217,7 +218,7 @@ final class McpServer
      */
     private function check(array $arguments): string
     {
-        $base = \is_string($arguments['base'] ?? null) && $arguments['base'] !== '' ? $arguments['base'] : 'HEAD';
+        $base = \is_string($arguments['base'] ?? null) && $arguments['base'] !== '' ? $arguments['base'] : null;
         $runChecks = ($arguments['run_checks'] ?? true) !== false;
 
         return (new Reviewer($this->project))->review($base, $runChecks, CheckTrigger::Stop)->toText();

@@ -56,7 +56,7 @@ final class Guard
             if ($sentBack > $maxRetry) {
                 return null;
             }
-            $report = (new Reviewer($project))->review('HEAD', $runChecks, CheckTrigger::Stop);
+            $report = (new Reviewer($project))->review(null, $runChecks, CheckTrigger::Stop);
         } catch (\Throwable) {
             return null;
         }
