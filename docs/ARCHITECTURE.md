@@ -51,7 +51,7 @@ install.sh                 the curl install: platform, checksum, attestation
 ## Distribution
 
 ```text
-push to main ──▶ ci.yml        tests on PHP 8.3, 8.4, 8.5; the PHAR smoke-tested; install.sh against a local release
+push to main ──▶ ci.yml        tests on PHP 8.3, 8.4, 8.5, 8.6; the PHAR smoke-tested; install.sh against a local release
              └─▶ edge.yml      binaries.yml, then the pre-release "edge"
 tag v1.2.3   ──▶ release.yml   binaries.yml, then the release: PHAR, binaries, SHA256SUMS, VERSION, notes from CHANGELOG
 binaries.yml: the PHAR (built on PHP 8.3) ─▶ static PHP 8.5 runtime + PHAR per platform ─▶ smoke.sh ─▶ attestation
@@ -112,4 +112,4 @@ its install and its doctor lines. The rules, the scope and the review do not cha
 - `tools/smoke.sh`: a built executable through a whole task, as an agent drives it; run in CI on the source, the
   PHAR and each binary.
 
-`composer check` runs the code style, PHPStan at level max and the tests, as the CI does on PHP 8.3, 8.4 and 8.5.
+`composer check` runs the code style, PHPStan at level max and the tests, as the CI does on PHP 8.3, 8.4, 8.5 and 8.6.
