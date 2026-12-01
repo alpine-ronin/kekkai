@@ -57,6 +57,10 @@ Consequences worth knowing:
   `kekkai scope`, never through the agent's edits.
 - A zone name in the scope is replaced by the zone's patterns when deciding. A scope entry that is not a zone name is
   a pattern. Renaming a zone in `kekkai.yaml` while a scope uses it turns the entry into a pattern of that name.
+- A path that goes through a symbolic link is judged twice: as written, and as the file it really writes to (links
+  resolved, also for a file not created yet in a linked directory). The stricter verdict wins (`deny` over `ask` over
+  `allow`), and its reason names the target: `src/notes.txt` linking to `.env` asks like `.env`, a link to
+  `kekkai.yaml` is denied, a linked directory leading outside the project asks.
 
 ## The scope
 

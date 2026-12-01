@@ -32,6 +32,39 @@ final readonly class Gate
         if ($relative === null && Path::isAbsolute($path)) {
             $relative = Path::relative($this->root, Path::resolve($path));
         }
+        $decision = $this->judge($path, $relative);
+
+        $target = Path::resolve(Path::isAbsolute($path) ? $path : $this->root . '/' . $path);
+        $targetRelative = Path::relative(Path::resolve($this->root), $target);
+        if ($targetRelative === $relative) {
+            return $decision;
+        }
+
+        $targetDecision = $this->judge($target, $targetRelative);
+        if (self::strictness($targetDecision->verdict) <= self::strictness($decision->verdict)) {
+            return $decision;
+        }
+
+        return new Decision(
+            $targetDecision->verdict,
+            $targetDecision->rule,
+            $targetDecision->path,
+            sprintf('%s leads to %s through a link. %s', $relative ?? $path, $targetRelative ?? $target, $targetDecision->reason),
+            $targetDecision->matchedBy,
+        );
+    }
+
+    private static function strictness(Verdict $verdict): int
+    {
+        return match ($verdict) {
+            Verdict::Allow => 0,
+            Verdict::Ask => 1,
+            Verdict::Deny => 2,
+        };
+    }
+
+    private function judge(string $path, ?string $relative): Decision
+    {
         if ($relative === null || $relative === '' || str_starts_with($relative, '../')) {
             return new Decision(Verdict::Ask, Decision::OUTSIDE_PROJECT, $path, sprintf('%s is outside the project %s.', $path, $this->root));
         }
