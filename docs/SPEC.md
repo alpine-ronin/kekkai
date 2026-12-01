@@ -159,7 +159,8 @@ decides: it never lets an edit through unchecked, and never blocks the agent wit
 
 ### Claude Code: `kekkai hook stop [--no-checks]`
 
-Registered on `Stop`. Runs the review against `HEAD`.
+Registered on `Stop`. Runs the review since the commit the scope was declared at (`base`
+in `.kekkai/scope.json`), or `HEAD` without one.
 
 - Passed: nothing.
 - Failed: `{"decision": "block", "reason": "<the report>\n\nFix what failed before finishing: …"}`. Claude Code
@@ -187,7 +188,8 @@ When Kekkai cannot decide, the answer is the `ask` one, with the error.
 
 ### Cursor: `kekkai hook stop --agent cursor [--no-checks]`
 
-Registered on `stop` with `loop_limit: 6` (1 + the highest `retry` allowed, 5). Runs the review against `HEAD`.
+Registered on `stop` with `loop_limit: 6` (1 + the highest `retry` allowed, 5). Runs the review since the commit the scope was declared at (`base`
+in `.kekkai/scope.json`), or `HEAD` without one.
 
 - Passed: nothing.
 - Failed: `{"followup_message": "<the report>\n\nFix what failed before finishing: …"}`, which Cursor sends to the

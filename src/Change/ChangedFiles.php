@@ -16,6 +16,16 @@ final readonly class ChangedFiles
     }
 
     /**
+     * The commit HEAD points to, or null before the first commit or outside git.
+     */
+    public function head(): ?string
+    {
+        $head = Process::run(['git', 'rev-parse', '--verify', '--quiet', 'HEAD^{commit}'], $this->root);
+
+        return $head->exitCode === 0 ? trim($head->output) : null;
+    }
+
+    /**
      * @param string $base
      *
      * @return list<string>

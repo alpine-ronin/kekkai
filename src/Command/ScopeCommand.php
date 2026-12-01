@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kekkai\Command;
 
+use Kekkai\Change\ChangedFiles;
 use Kekkai\Config\Config;
 use Kekkai\Scope\Scope;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -58,7 +59,7 @@ final class ScopeCommand extends Command
 
                     return Command::SUCCESS;
                 case 'declare':
-                    $scope = Scope::declare($message, $paths, 'user', $config);
+                    $scope = Scope::declare($message, $paths, 'user', $config, (new ChangedFiles($project->root))->head());
                     $project->store->save($scope);
                     $project->store->log(['event' => 'declare', 'by' => 'user', 'entries' => $scope->entries]);
                     $output->writeln($scope->describe($config));

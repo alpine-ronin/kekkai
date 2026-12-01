@@ -92,6 +92,27 @@ final class WorkflowTest extends TestCase
         self::assertSame("*\n", file_get_contents($this->root . '/.kekkai/.gitignore'));
     }
 
+    public function testCommitsMadeDuringTheTaskAreReviewed(): void
+    {
+        $server = new McpServer(Project::at($this->root));
+        $this->call($server, 'declare_scope', ['intent' => 'Add a price to products', 'paths' => ['catalog']]);
+
+        file_put_contents($this->root . '/src/Billing/Invoice.php', "<?php\n// changed through sed\n");
+        foreach ([['add', '.'], ['commit', '-qm', 'mid-task']] as $args) {
+            self::assertSame(0, Process::run(['git', ...$args], $this->root)->exitCode);
+        }
+        file_put_contents($this->root . '/src/Catalog/Price.php', "<?php\n");
+
+        $stop = ClaudeCode::stop(['session_id' => 'committed'], $this->root);
+        self::assertIsArray($stop);
+        self::assertSame('block', $stop['decision']);
+        self::assertIsString($stop['reason']);
+        self::assertStringContainsString('src/Billing/Invoice.php', $stop['reason']);
+
+        self::assertStringContainsString('src/Billing/Invoice.php', $this->call($server, 'check_changes', ['run_checks' => false]));
+        self::assertSame('HEAD', (new Reviewer(Project::at($this->root)))->review('HEAD', false)->base);
+    }
+
     public function testCursorWorkflow(): void
     {
         $server = new McpServer(Project::at($this->root));

@@ -3,6 +3,14 @@
 Kekkai follows [semantic versioning](https://semver.org). Before 1.0.0, a minor version (0.2.0) may change the
 configuration, the CLI or the MCP tools; each change is listed here.
 
+## Unreleased
+
+### Review
+- The review starts at the commit `HEAD` pointed to when the scope was declared, not at `HEAD`: files the agent
+  commits during the task are reviewed by the stop hook, `check_changes` and `kekkai check` without `--base`.
+- `.kekkai/scope.json` has an optional `base`, the commit the scope was declared at. Scopes from 0.1.0 still load and
+  are reviewed against `HEAD`. `kekkai scope show` names the commit.
+
 ## 0.1.0 (2026-11-21)
 
 The first release.

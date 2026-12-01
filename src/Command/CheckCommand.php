@@ -23,7 +23,7 @@ final class CheckCommand extends Command
                 scope, protected, or changed without a scope, then runs the checks of kekkai.yaml with the changed files in
                 $KEKKAI_CHANGED_FILES.
 
-                  <info>kekkai check</info>                       since HEAD
+                  <info>kekkai check</info>                       since the scope was declared, else since HEAD
                   <info>kekkai check --base origin/main</info>    the whole branch, in CI
                   <info>kekkai check --no-checks</info>           the scope only
                   <info>kekkai check --format json</info>         docs/schemas/report.schema.json
@@ -31,7 +31,7 @@ final class CheckCommand extends Command
                 Exit code 0 when the review passed, 1 when it failed, 2 on an error.
                 HELP);
         $this
-            ->addOption('base', 'b', InputOption::VALUE_REQUIRED, 'Git revision to compare with', 'HEAD')
+            ->addOption('base', 'b', InputOption::VALUE_REQUIRED, 'Git revision to compare with (default: the commit the scope was declared at, else HEAD)')
             ->addOption('no-checks', null, InputOption::VALUE_NONE, 'Only the scope, without the checks')
             ->addOption('format', 'f', InputOption::VALUE_REQUIRED, 'text or json', 'text');
         $this->addRootOption();
@@ -41,7 +41,7 @@ final class CheckCommand extends Command
     {
         $base = $input->getOption('base');
         try {
-            $report = (new Reviewer($this->project($input)))->review(\is_string($base) ? $base : 'HEAD', !$input->getOption('no-checks'));
+            $report = (new Reviewer($this->project($input)))->review(\is_string($base) ? $base : null, !$input->getOption('no-checks'));
         } catch (\InvalidArgumentException|\RuntimeException $exception) {
             $output->writeln(sprintf('<error>%s</error>', $exception->getMessage()));
 
