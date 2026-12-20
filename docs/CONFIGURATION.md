@@ -99,3 +99,21 @@ reason, which is exactly what a reviewer wants to see.
 
 The stop hook's own timeout in the agent's hook file (900 seconds, written by `kekkai install`) must cover all the
 checks together.
+
+### Architecture rules with StructArmed
+
+Kekkai checks which files a task touches, not what the code depends on.
+[StructArmed](https://github.com/boundwize/structarmed) checks the architecture of PHP code (layers and the
+dependencies allowed between them, presets such as PSR-4, MVC or DDD). Run as a check, it sends back an agent that
+stays inside its scope but adds a forbidden dependency:
+
+```yaml
+checks:
+  - name: architecture
+    run: vendor/bin/structarmed analyse --no-progress
+```
+
+StructArmed exits with 1 on a violation with its default `console` report, which the check needs. Don't use
+`--report=github` here: it exits with 0 on violations. `--no-progress` keeps its progress bar out of the report. It
+analyses the whole project, with a cache, rather than only `$KEKKAI_CHANGED_FILES`: a rule about a layer also needs the
+files that did not change.
