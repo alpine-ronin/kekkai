@@ -73,6 +73,30 @@ final class McpServerTest extends TestCase
         self::assertStringContainsString('✗ check never', self::call($server, 'check_changes', []));
     }
 
+    public function testTheConfigurationIsReloadedWhenItChanges(): void
+    {
+        $project = (new TemporaryProject())->write('kekkai.yaml', "zones:\n  catalog: ['src/Catalog/**']\n");
+        $server = new McpServer(Project::at($project->root));
+        self::assertStringContainsString('Zones: catalog', self::call($server, 'show_scope', []));
+
+        $project->write('kekkai.yaml', "zones:\n  billing: ['src/Billing/**']\n");
+        self::assertStringEndsWith('Zones: billing', self::call($server, 'show_scope', []));
+        self::assertStringContainsString('billing', self::call($server, 'declare_scope', ['intent' => 'Invoices', 'paths' => ['billing']]));
+    }
+
+    public function testAnInvalidConfigurationIsReportedAndTheLoadedOneKept(): void
+    {
+        $project = (new TemporaryProject())->write('kekkai.yaml', "zones:\n  catalog: ['src/Catalog/**']\n");
+        $server = new McpServer(Project::at($project->root));
+        self::call($server, 'show_scope', []);
+
+        $project->write('kekkai.yaml', "zones: 3\n");
+        self::assertSame('The configuration changed and is no longer valid, so the one loaded before is still in use: zones must map names to path patterns.', self::call($server, 'show_scope', [], true));
+
+        $project->write('kekkai.yaml', "zones:\n  catalog: ['src/Catalog/**']\n  billing: ['src/Billing/**']\n");
+        self::assertStringContainsString('Zones: catalog, billing', self::call($server, 'show_scope', []));
+    }
+
     /**
      * @param McpServer $server
      * @param string $tool

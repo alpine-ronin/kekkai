@@ -11,6 +11,10 @@ agent on every turn. The server's instructions tell the agent to declare a scope
 | `show_scope` | To read the scope and the zones |
 | `check_changes` | Before saying the task is done |
 
+Before each tool call, the server reads `kekkai.yaml` (or `kekkai.yaml.dist`) again if it changed, so a new zone or
+check needs no reconnection. If the changed file is not valid, the call returns the error and the configuration loaded
+before stays in use until the file is fixed.
+
 ## declare_scope
 
 | Argument | Type | Required |

@@ -7,6 +7,7 @@ namespace Kekkai\Mcp;
 use Kekkai\Change\ChangedFiles;
 use Kekkai\Check\Reviewer;
 use Kekkai\Config\CheckTrigger;
+use Kekkai\Config\Config;
 use Kekkai\Project;
 use Kekkai\Scope\Scope;
 
@@ -18,12 +19,15 @@ final class McpServer
         . 'change is for and the smallest set of paths, globs or zones it needs. Edits outside it are refused. If the task truly needs more, '
         . 'call widen_scope with the paths and the reason: every widening is shown to the reviewer. Call check_changes before you say you are done.';
 
+    /** Null until the first tool call: the project's configuration was read before this server could take it. */
+    private ?string $configFingerprint = null;
+
     /**
      * @param Project $project
      * @param string $version
      */
     public function __construct(
-        private readonly Project $project,
+        private Project $project,
         private readonly string $version = 'dev',
     ) {
     }
@@ -150,6 +154,7 @@ final class McpServer
         $arguments = \is_array($params['arguments'] ?? null) ? $params['arguments'] : [];
 
         try {
+            $this->reloadChangedConfiguration();
             $text = match ($name) {
                 'declare_scope' => $this->declare($arguments),
                 'widen_scope' => $this->widen($arguments),
@@ -162,6 +167,21 @@ final class McpServer
         }
 
         return ['content' => [['type' => 'text', 'text' => $text]]];
+    }
+
+    private function reloadChangedConfiguration(): void
+    {
+        $fingerprint = Config::fingerprint($this->project->root);
+        if ($fingerprint === $this->configFingerprint) {
+            return;
+        }
+
+        try {
+            $this->project = Project::at($this->project->root);
+        } catch (\InvalidArgumentException $exception) {
+            throw new \InvalidArgumentException('The configuration changed and is no longer valid, so the one loaded before is still in use: ' . $exception->getMessage(), 0, $exception);
+        }
+        $this->configFingerprint = $fingerprint;
     }
 
     /**

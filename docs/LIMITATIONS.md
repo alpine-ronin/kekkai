@@ -25,5 +25,3 @@
 - **Binaries for Linux (x86_64, arm64) and macOS on Apple silicon.** Elsewhere (an Intel Mac, Windows), the PHAR
   with PHP 8.3+. The hooks run through `sh`, so on Windows the agent needs Git Bash or WSL.
 - **Not on Packagist yet.** Composer installs it from the GitHub repository (see [INSTALL.md](INSTALL.md)).
-- **Configuration read at start by the MCP server.** After editing `kekkai.yaml`, reconnect the server (`/mcp`); the
-  hooks read it on every call.
