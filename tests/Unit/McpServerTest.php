@@ -80,7 +80,7 @@ final class McpServerTest extends TestCase
         self::assertStringContainsString('Zones: catalog', self::call($server, 'show_scope', []));
 
         $project->write('kekkai.yaml', "zones:\n  billing: ['src/Billing/**']\n");
-        self::assertStringContainsString('Zones: billing', self::call($server, 'show_scope', []));
+        self::assertStringEndsWith('Zones: billing', self::call($server, 'show_scope', []));
         self::assertStringContainsString('billing', self::call($server, 'declare_scope', ['intent' => 'Invoices', 'paths' => ['billing']]));
     }
 

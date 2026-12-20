@@ -19,7 +19,8 @@ final class McpServer
         . 'change is for and the smallest set of paths, globs or zones it needs. Edits outside it are refused. If the task truly needs more, '
         . 'call widen_scope with the paths and the reason: every widening is shown to the reviewer. Call check_changes before you say you are done.';
 
-    private string $configFingerprint;
+    /** Null until the first tool call: the project's configuration was read before this server could take it. */
+    private ?string $configFingerprint = null;
 
     /**
      * @param Project $project
@@ -29,7 +30,6 @@ final class McpServer
         private Project $project,
         private readonly string $version = 'dev',
     ) {
-        $this->configFingerprint = Config::fingerprint($project->root);
     }
 
     /**
