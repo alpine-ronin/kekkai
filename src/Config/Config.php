@@ -58,6 +58,24 @@ final readonly class Config
     }
 
     /**
+     * Changes whenever a configuration file appears, disappears or is edited, even within the same second.
+     *
+     * @param string $root
+     */
+    public static function fingerprint(string $root): string
+    {
+        $contents = '';
+        foreach (self::FILES as $name) {
+            $file = rtrim($root, '/') . '/' . $name;
+            if (is_file($file)) {
+                $contents .= $name . "\0" . file_get_contents($file) . "\0";
+            }
+        }
+
+        return hash('xxh128', $contents);
+    }
+
+    /**
      * @param array<mixed> $data
      * @param string|null $file
      */

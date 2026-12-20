@@ -15,6 +15,11 @@ configuration, the CLI or the MCP tools; each change is listed here.
 - A path through a symbolic link is also judged by the file it really writes to, and the stricter verdict wins: a
   link inside the scope to `.env`, to `kekkai.yaml` or out of the project no longer passes as an in-scope file.
 
+### MCP server
+- The server reads `kekkai.yaml` again when it changes, before the next tool call: no need to reconnect it (`/mcp`)
+  after editing the configuration. An invalid change is returned as the tool's error, and the configuration loaded
+  before stays in use.
+
 ## 0.1.0 (2026-11-21)
 
 The first release.
