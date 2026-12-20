@@ -188,6 +188,9 @@ project are covered:
 |---|---|---|---|
 | | [phpgraph](https://github.com/alpine-ronin/phpgraph): the answer from a graph of the code | [Airlock](https://github.com/alpine-ronin/airlock): every command weighed, asked, sandboxed | **Kekkai**: every edit inside the declared scope |
 
+[StructArmed](https://github.com/boundwize/structarmed) also checks the architecture of PHP code (layers, presets) and
+runs the same way, as a check: [docs/CONFIGURATION.md](docs/CONFIGURATION.md#architecture-rules-with-structarmed).
+
 ## Commands
 
 | Command | What it does |
