@@ -3,7 +3,10 @@
 Kekkai follows [semantic versioning](https://semver.org). Before 1.0.0, a minor version (0.2.0) may change the
 configuration, the CLI or the MCP tools; each change is listed here.
 
-## Unreleased
+## 0.2.0 (2026-12-20)
+
+### Compatibility
+- Tested on PHP 8.6 too (8.3 to 8.6). The binaries still embed PHP 8.5.
 
 ### Review
 - The review starts at the commit `HEAD` pointed to when the scope was declared, not at `HEAD`: files the agent
@@ -19,6 +22,9 @@ configuration, the CLI or the MCP tools; each change is listed here.
 - The server reads `kekkai.yaml` again when it changes, before the next tool call: no need to reconnect it (`/mcp`)
   after editing the configuration. An invalid change is returned as the tool's error, and the configuration loaded
   before stays in use.
+
+### Documentation
+- Running [StructArmed](https://github.com/boundwize/structarmed) as a check, for architecture rules on the diff.
 
 ## 0.1.0 (2026-11-21)
 
