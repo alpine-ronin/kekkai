@@ -11,6 +11,7 @@ The agent declares what it will change; edits outside that are refused, and the 
 <p align="center">
   <a href="https://github.com/alpine-ronin/kekkai/actions/workflows/ci.yml"><img src="https://github.com/alpine-ronin/kekkai/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/alpine-ronin/kekkai/releases/latest"><img src="https://img.shields.io/github/v/release/alpine-ronin/kekkai?color=12161C&label=release" alt="Latest release"></a>
+  <a href="https://github.com/alpine-ronin/kekkai/releases"><img src="https://img.shields.io/github/downloads/alpine-ronin/kekkai/total" alt="Release downloads"></a>
   <img src="https://img.shields.io/badge/php-%3E%3D8.3%20(or%20none)-777bb4" alt="PHP 8.3+, or none with the binary">
   <img src="https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20any%20MCP%20client-C23B22" alt="Agents: Claude Code, Cursor, any MCP client">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-12161C" alt="MIT license"></a>
